@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!--
+    Pastel Multi-Quiz — v1.4
+    - Centered "Create Quiz" button on the Lobby
+    - Improved dark-mode card contrast + option visibility/hover
+    - Retains v1.3 features (history, play again, hint system, logout, etc.)
+    - Single-file HTML scaffold; CSS and JS are linked externally (style.css, script.js)
+  -->
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pastel Multi-Quiz App — v1.4</title>
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Favicons / Theme Color (nice touch) -->
+  <meta name="theme-color" content="#8ecae6" />
+</head>
+
+<body class="light">
+  <div id="app">
+    <!-- ============================================================
+         AUTH SCREEN
+         ============================================================ -->
+    <section id="authScreen" class="screen active" aria-label="Authentication">
+      <h1 class="brand">Pastel Multi-Quiz</h1>
+
+      <div class="card auth-card">
+        <!-- Login -->
+        <div id="loginForm" aria-label="Log in form">
+          <h2>Log In</h2>
+
+          <label class="field">
+            <span>Username</span>
+            <input type="text" id="loginUsername" placeholder="Enter your username" autocomplete="username" />
+          </label>
+
+          <label class="field">
+            <span>Password</span>
+            <input type="password" id="loginPassword" placeholder="Enter your password" autocomplete="current-password"/>
+          </label>
+
+          <button id="loginBtn" class="btn primary">Log In</button>
+
+          <p class="muted small-pad">
+            No account?
+            <a href="#" id="showSignup">Sign up</a>
+          </p>
+        </div>
+
+        <!-- Signup -->
+        <div id="signupForm" class="hidden" aria-label="Sign up form">
+          <h2>Sign Up</h2>
+
+          <label class="field">
+            <span>Username</span>
+            <input type="text" id="signupUsername" placeholder="Choose a username" autocomplete="username"/>
+          </label>
+
+          <label class="field">
+            <span>Password</span>
+            <input type="password" id="signupPassword" placeholder="Create a password" autocomplete="new-password"/>
+          </label>
+
+          <button id="signupBtn" class="btn primary">Create Account</button>
+
+          <p class="muted small-pad">
+            Already have an account?
+            <a href="#" id="showLogin">Log in</a>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         LOBBY
+         ============================================================ -->
+    <section id="lobbyScreen" class="screen hidden" aria-label="Lobby">
+      <header class="lobby-header">
+        <div class="lobby-top">
+          <h2 id="welcomeMsg" aria-live="polite"></h2>
+          <div class="top-right-utilities">
+            <label class="select-wrap" title="Switch theme">
+              <span>Theme</span>
+              <select id="modeSelect" aria-label="Theme selector">
+                <option value="light">☀️ Light</option>
+                <option value="dark">🌙 Dark</option>
+              </select>
+            </label>
+            <button id="viewHistoryBtn" class="btn subtle">View History</button>
+            <button id="logoutBtn" class="btn danger outline">Log Out</button>
+          </div>
+        </div>
+
+        <!-- Centered primary action -->
+        <div class="lobby-actions-centered">
+          <button id="createQuizBtn" class="btn primary jumbo">+ Create Quiz</button>
+        </div>
+      </header>
+
+      <!-- Your quizzes -->
+      <div id="quizList" class="quiz-grid" aria-live="polite" aria-busy="false">
+        <!-- Cards injected by JS -->
+      </div>
+
+      <!-- Empty-state helper -->
+      <div id="emptyState" class="card center hidden">
+        <p class="muted">No quizzes yet. Tap “Create Quiz” to start one!</p>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         CREATE QUIZ (quiz meta)
+         ============================================================ -->
+    <section id="quizInfoScreen" class="screen hidden" aria-label="Create a quiz">
+      <h2>Create a Quiz</h2>
+
+      <div class="card">
+        <!-- Title -->
+        <label class="field">
+          <span>Quiz Title</span>
+          <input type="text" id="quizTitle" placeholder="E.g., Algebra Drills"/>
+        </label>
+
+        <!-- Category -->
+        <label class="select-wrap field">
+          <span>Category</span>
+          <select id="quizCategory">
+            <option value="" selected disabled>Select Category</option>
+            <option value="Math">Math</option>
+            <option value="Science">Science</option>
+            <option value="English">English</option>
+            <option value="History">History</option>
+            <option value="new">+ New Category</option>
+          </select>
+        </label>
+
+        <!-- New category name -->
+        <label class="field hidden" id="newCategoryWrap">
+          <span>New Category Name</span>
+          <input type="text" id="newCategoryInput" placeholder="E.g., Biology 101" />
+        </label>
+
+        <!-- Color -->
+        <div class="row">
+          <label class="field w-auto">
+            <span>Accent Color</span>
+            <input type="color" id="quizColor" value="#a8d8ea" />
+          </label>
+
+          <div class="swatch-wrap">
+            <span>Preview</span>
+            <div id="colorPreview" class="color-swatch" style="--swatch:#a8d8ea" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <!-- Actions -->
+        <div class="row end pad-top">
+          <button id="saveQuizInfoBtn" class="btn primary">Save Quiz</button>
+          <button id="backToLobbyBtn" class="btn">Back to Lobby</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         MANAGE QUIZ (list questions + change color)
+         ============================================================ -->
+    <section id="manageQuizScreen" class="screen hidden" aria-label="Manage quiz">
+      <h2 id="manageQuizTitle">Manage Quiz</h2>
+
+      <div class="card">
+        <div class="row space-between stack-at-sm">
+          <div class="row">
+            <label class="field w-auto">
+              <span>Accent Color</span>
+              <input type="color" id="manageColor" value="#a8d8ea" />
+            </label>
+          </div>
+
+          <div class="row">
+            <button id="deleteQuizBtn" class="btn danger">Delete Quiz</button>
+          </div>
+        </div>
+
+        <div class="row manage-controls">
+          <button id="addQuestionBtn" class="btn primary">+ Add Question</button>
+          <button id="backToLobbyFromManage" class="btn">Back to Lobby</button>
+        </div>
+
+        <div id="questionList" class="q-list">
+          <!-- Questions rendered here -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         ADD / EDIT QUESTION
+         ============================================================ -->
+    <section id="addQuestionScreen" class="screen hidden" aria-label="Add or edit a question">
+      <h2 id="addQTitle">Add Question</h2>
+
+      <div class="card">
+        <!-- Question text -->
+        <label class="field">
+          <span>Question</span>
+          <textarea id="questionText" placeholder="Type the full question here"></textarea>
+        </label>
+
+        <!-- Options grid -->
+        <div class="grid-2">
+          <label class="field">
+            <span>Option A</span>
+            <input type="text" id="optionA" placeholder="Option A"/>
+          </label>
+
+          <label class="field">
+            <span>Option B</span>
+            <input type="text" id="optionB" placeholder="Option B"/>
+          </label>
+
+          <label class="field">
+            <span>Option C</span>
+            <input type="text" id="optionC" placeholder="Option C"/>
+          </label>
+
+          <label class="field">
+            <span>Option D</span>
+            <input type="text" id="optionD" placeholder="Option D"/>
+          </label>
+        </div>
+
+        <!-- Correct + topic -->
+        <div class="grid-2">
+          <label class="select-wrap field">
+            <span>Correct Answer</span>
+            <select id="correctAnswer">
+              <option value="" selected disabled>Choose</option>
+              <option value="A">A</option>
+              <option value="B">B</option>
+              <option value="C">C</option>
+              <option value="D">D</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Topic</span>
+            <input type="text" id="topicInput" placeholder="E.g., Fractions" />
+          </label>
+        </div>
+
+        <!-- Difficulty -->
+        <label class="select-wrap field">
+          <span>Difficulty</span>
+          <select id="difficultyInput">
+            <option value="" selected disabled>Select</option>
+            <option value="Easy">Easy</option>
+            <option value="Medium">Medium</option>
+            <option value="Hard">Hard</option>
+          </select>
+        </label>
+
+        <!-- Hint (optional) -->
+        <label class="field">
+          <span>Hint (optional)</span>
+          <textarea id="hintInput" placeholder="Short clue shown after a wrong attempt"></textarea>
+        </label>
+
+        <!-- Actions -->
+        <div class="row end pad-top">
+          <button id="saveQuestionBtn" class="btn primary">Save Question</button>
+          <button id="backToManageBtn" class="btn">Back</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         FILTER QUIZ
+         ============================================================ -->
+    <section id="filterQuizScreen" class="screen hidden" aria-label="Filter quiz questions">
+      <h2>Filter Questions</h2>
+
+      <div class="card">
+        <div class="grid-2">
+          <label class="select-wrap field">
+            <span>Topic</span>
+            <select id="filterTopic">
+              <option value="">All Topics</option>
+            </select>
+          </label>
+
+          <label class="select-wrap field">
+            <span>Difficulty</span>
+            <select id="filterDifficulty">
+              <option value="">All Difficulties</option>
+              <option value="Easy">Easy</option>
+              <option value="Medium">Medium</option>
+              <option value="Hard">Hard</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="row end pad-top">
+          <button id="startFilteredQuizBtn" class="btn primary">Start Quiz</button>
+          <button id="backToLobbyFromFilter" class="btn">Back to Lobby</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         PLAY QUIZ
+         ============================================================ -->
+    <section id="playQuizScreen" class="screen hidden" aria-label="Play quiz">
+      <h2 id="playQuizTitle"></h2>
+
+      <div id="questionContainer" class="card">
+        <!-- Question and options injected here -->
+      </div>
+
+      <div id="hintArea" class="hint-area hidden" aria-live="polite"></div>
+
+      <div id="playActions" class="row end mt">
+        <button id="skipQuestionBtn" class="btn">Skip</button>
+        <button id="viewResultsBtn" class="btn primary hidden">View Results</button>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         RESULTS
+         ============================================================ -->
+    <section id="resultsScreen" class="screen hidden" aria-label="Results">
+      <h2>Results</h2>
+
+      <div class="card center">
+        <p id="scoreDisplay" class="score"></p>
+        <div class="row center-row">
+          <button id="playAgainBtn" class="btn primary">Play Again</button>
+          <button id="backToLobbyFromResults" class="btn">Back to Lobby</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         HISTORY
+         ============================================================ -->
+    <section id="historyScreen" class="screen hidden" aria-label="Play history">
+      <h2>History</h2>
+
+      <div class="card">
+        <div id="historyList" class="history-list">
+          <!-- History rendered here -->
+        </div>
+
+        <div class="row end pad-top">
+          <button id="backToLobbyFromHistory" class="btn">Back to Lobby</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         FOOTER / CREDITS (optional visual balance)
+         ============================================================ -->
+    <footer class="app-footer">
+      <p class="muted">v1.4 — Pastel Multi-Quiz</p>
+    </footer>
+  </div>
+
+  <!-- App script -->
+  <script src="script.js"></script>
+</body>
+</html>
